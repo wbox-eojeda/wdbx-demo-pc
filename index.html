@@ -1,17 +1,541 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>DEMO PRIVACY CENTER</title>
-    <link rel="stylesheet" type="text/css" href="https://data-flow-7935-dev-ed.scratch.my.salesforce.com/prefcenter/preference-center-1.2.0/css/pref-center-slds.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Centro de Preferencias · Wodobox</title>
+  <meta name="robots" content="noindex">
+
+  <!-- Tipografías del sistema de diseño Wodobox -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Open+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- CSS base de Salesforce Privacy Center (se carga ANTES para poder sobrescribirlo) -->
+  <link rel="stylesheet" type="text/css" href="https://wo1796227350398.my.salesforce.com/prefcenter/preference-center-1.3.0/css/pref-center-slds.css">
+
+  <style>
+    /* =========================================================
+       Tokens Wodobox (Wodobox Design System)
+       ========================================================= */
+    :root {
+      --wb-azul-900: #11202b;
+      --wb-azul-800: #1a2c39;
+      --wb-azul-700: #243746;   /* azul petróleo */
+      --wb-azul-500: #3b576e;
+      --wb-azul-300: #99adbd;
+      --wb-azul-100: #e6ecf1;
+      --wb-azul-050: #f4f7f9;
+      --wb-fucsia:     #ff375a;
+      --wb-fucsia-700: #e02546;
+      --wb-fucsia-500: #ff5a78;
+      --wb-fucsia-100: #ffe6ea;
+      --wb-purple: #3d3063;
+      --wb-cyan:   #00fffc;
+      --wb-ink:    #11202b;
+      --wb-slate:  #4c5d6c;
+      --wb-mist:   #8a98a6;
+      --wb-fog:    #c2cad2;
+      --wb-cloud:  #e3e7eb;
+      --wb-paper:  #f6f7f9;
+      --wb-white:  #ffffff;
+      --success:   #1f8a5b;
+
+      --font-display: 'Outfit', system-ui, sans-serif;
+      --font-body: 'Open Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 18px;
+      --radius-xl: 28px;
+      --radius-pill: 999px;
+
+      --shadow-sm: 0 2px 6px rgba(17,32,43,.06), 0 1px 2px rgba(17,32,43,.04);
+      --shadow-lg: 0 18px 48px rgba(17,32,43,.12), 0 4px 12px rgba(17,32,43,.06);
+      --shadow-glow-fucsia: 0 12px 36px -8px rgba(255,55,90,.55);
+
+      --gradient-cosmos: radial-gradient(120% 90% at 20% 0%, var(--wb-purple) 0%, var(--wb-azul-700) 45%, var(--wb-azul-900) 100%);
+      --gradient-brand: linear-gradient(135deg, var(--wb-azul-700) 0%, var(--wb-purple) 45%, var(--wb-fucsia) 100%);
+      --ease: cubic-bezier(0.25, 1, 0.5, 1);
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; }
+    body {
+      font-family: var(--font-body);
+      color: var(--wb-azul-700);
+      background: var(--wb-paper);
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.5;
+    }
+    ::selection { background: var(--wb-fucsia); color: #fff; }
+
+    /* =========================================================
+       Layout de la página
+       ========================================================= */
+    .hero {
+      position: relative;
+      overflow: hidden;
+      background: var(--gradient-cosmos);
+      color: #fff;
+      padding: 28px 24px 168px;
+    }
+    .hero::after {               /* brillo fucsia de marca */
+      content: "";
+      position: absolute;
+      width: 520px; height: 520px;
+      right: -140px; top: -180px;
+      background: radial-gradient(circle, rgba(255,55,90,.35) 0%, rgba(255,55,90,0) 65%);
+      pointer-events: none;
+    }
+    .hero-inner, .main-inner, .footer-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 1;
+    }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 72px;
+    }
+    .brand { display: inline-flex; align-items: center; height: 34px; }
+    .brand img { height: 30px; width: auto; display: block; }
+    .brand-text {                 /* respaldo si aún no subes el logo */
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 24px;
+      letter-spacing: -.02em;
+      color: #fff;
+      display: none;
+    }
+    .secure-pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-size: 13px; font-weight: 600;
+      padding: 8px 14px;
+      border-radius: var(--radius-pill);
+      background: rgba(255,255,255,.08);
+      border: 1px solid rgba(255,255,255,.14);
+      color: rgba(255,255,255,.85);
+    }
+    .secure-pill svg { width: 14px; height: 14px; }
+
+    .eyebrow {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+      color: var(--wb-fucsia);
+      margin: 0 0 14px;
+    }
+    .hero h1 {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: clamp(34px, 5vw, 52px);
+      line-height: 1.08;
+      letter-spacing: -.02em;
+      margin: 0 0 16px;
+      max-width: 720px;
+    }
+    .hero h1 span { color: var(--wb-fucsia); }
+    .hero .lead {
+      font-size: 18px;
+      line-height: 1.6;
+      color: rgba(255,255,255,.75);
+      max-width: 620px;
+      margin: 0;
+    }
+
+    .main { padding: 0 24px 64px; margin-top: -120px; position: relative; z-index: 2; }
+    .grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 300px;
+      gap: 28px;
+      align-items: start;
+    }
+
+    .form-card {
+      background: #fff;
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+    }
+    .form-card-bar { height: 6px; background: var(--gradient-brand); }
+    .form-card-body { padding: 36px 40px 40px; }
+    .form-card-head { margin-bottom: 24px; }
+    .form-card-head h2 {
+      font-family: var(--font-display);
+      font-size: 26px; font-weight: 600;
+      letter-spacing: -.01em;
+      color: var(--wb-ink);
+      margin: 0 0 6px;
+    }
+    .form-card-head p { margin: 0; color: var(--wb-slate); font-size: 15px; }
+
+    /* Skeleton mientras carga el formulario de Salesforce */
+    .skeleton { display: grid; gap: 14px; }
+    .skeleton div {
+      height: 44px; border-radius: var(--radius-sm);
+      background: linear-gradient(90deg, var(--wb-azul-050) 0%, var(--wb-azul-100) 50%, var(--wb-azul-050) 100%);
+      background-size: 200% 100%;
+      animation: shimmer 1.4s infinite linear;
+    }
+    .skeleton div:nth-child(1) { width: 40%; height: 18px; }
+    .skeleton div:nth-child(4) { width: 55%; height: 18px; margin-top: 10px; }
+    .skeleton div:last-child { width: 180px; border-radius: var(--radius-pill); margin-top: 10px; }
+    @keyframes shimmer { to { background-position: -200% 0; } }
+    .is-loaded .skeleton { display: none; }
+
+    /* Panel lateral */
+    .aside { display: grid; gap: 16px; }
+    .info-card {
+      background: #fff;
+      border: 1px solid var(--wb-cloud);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      box-shadow: var(--shadow-sm);
+    }
+    .info-card h3 {
+      font-family: var(--font-display);
+      font-size: 17px; font-weight: 600;
+      color: var(--wb-ink);
+      margin: 0 0 14px;
+    }
+    .info-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 14px; }
+    .info-list li { display: grid; grid-template-columns: 32px 1fr; gap: 12px; font-size: 14px; color: var(--wb-slate); }
+    .info-list strong { display: block; color: var(--wb-azul-700); font-weight: 600; margin-bottom: 2px; }
+    .ico {
+      width: 32px; height: 32px; border-radius: 10px;
+      display: grid; place-items: center;
+      background: var(--wb-fucsia-100); color: var(--wb-fucsia);
+    }
+    .ico svg { width: 16px; height: 16px; }
+    .info-card.dark {
+      background: var(--wb-azul-700);
+      border-color: transparent;
+      color: rgba(255,255,255,.75);
+      font-size: 14px;
+    }
+    .info-card.dark h3 { color: #fff; }
+    .info-card.dark a { color: var(--wb-fucsia-500); font-weight: 600; text-decoration: none; }
+    .info-card.dark a:hover { color: #fff; }
+
+    .footer {
+      border-top: 1px solid var(--wb-cloud);
+      padding: 24px;
+      font-size: 13px;
+      color: var(--wb-mist);
+    }
+    .footer-inner { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+
+    @media (max-width: 880px) {
+      .grid { grid-template-columns: 1fr; }
+      .form-card-body { padding: 28px 22px 30px; }
+      .topbar { margin-bottom: 48px; }
+      .secure-pill span { display: none; }
+    }
+
+    /* =========================================================
+       Overrides de Salesforce Privacy Center (SLDS)
+       Todo va acotado a #pref-center-main para no afectar el resto.
+       ========================================================= */
+    #pref-center-main,
+    #pref-center-main .slds-scope {
+      font-family: var(--font-body);
+      color: var(--wb-azul-700);
+      font-size: 15px;
+    }
+    /* El formulario ya va dentro de nuestra tarjeta: quitamos su "caja" propia */
+    #pref-center-main .slds-card,
+    #pref-center-main article,
+    #pref-center-main .slds-box {
+      border: none !important;
+      box-shadow: none !important;
+      background: transparent !important;
+      padding-left: 0; padding-right: 0;
+    }
+
+    /* Títulos */
+    #pref-center-main h1, #pref-center-main h2, #pref-center-main h3,
+    #pref-center-main .slds-text-heading_large,
+    #pref-center-main .slds-text-heading_medium,
+    #pref-center-main .slds-text-heading_small,
+    #pref-center-main .slds-card__header-title {
+      font-family: var(--font-display) !important;
+      color: var(--wb-ink) !important;
+      letter-spacing: -.01em;
+      font-weight: 600 !important;
+    }
+    #pref-center-main .slds-text-body_small,
+    #pref-center-main .slds-form-element__help { color: var(--wb-slate); }
+
+    /* Secciones */
+    #pref-center-main .slds-section__title,
+    #pref-center-main .slds-section__title-action {
+      background: var(--wb-azul-050) !important;
+      color: var(--wb-azul-700) !important;
+      border-radius: var(--radius-sm);
+      font-family: var(--font-display);
+      font-weight: 600;
+    }
+
+    /* Labels */
+    #pref-center-main .slds-form-element__label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--wb-azul-700);
+      margin-bottom: 6px;
+    }
+    #pref-center-main abbr.slds-required,
+    #pref-center-main .slds-required { color: var(--wb-fucsia) !important; }
+
+    /* Inputs / selects / textarea */
+    #pref-center-main .slds-input,
+    #pref-center-main .slds-select,
+    #pref-center-main .slds-textarea,
+    #pref-center-main .slds-combobox__input,
+    #pref-center-main input[type="text"],
+    #pref-center-main input[type="email"],
+    #pref-center-main input[type="tel"],
+    #pref-center-main select,
+    #pref-center-main textarea {
+      font-family: var(--font-body) !important;
+      font-size: 15px !important;
+      min-height: 44px;
+      border: 1px solid var(--wb-fog) !important;
+      border-radius: var(--radius-sm) !important;
+      background-color: #fff !important;
+      color: var(--wb-ink) !important;
+      transition: border-color .14s var(--ease), box-shadow .14s var(--ease);
+    }
+    #pref-center-main .slds-input:focus,
+    #pref-center-main .slds-select:focus,
+    #pref-center-main .slds-textarea:focus,
+    #pref-center-main input:focus,
+    #pref-center-main select:focus,
+    #pref-center-main textarea:focus {
+      outline: none !important;
+      border-color: var(--wb-fucsia) !important;
+      box-shadow: 0 0 0 3px rgba(255,55,90,.18) !important;
+    }
+    #pref-center-main .slds-has-error .slds-input,
+    #pref-center-main .slds-has-error .slds-select { border-color: var(--wb-fucsia-700) !important; }
+    #pref-center-main .slds-form-element__help,
+    #pref-center-main .slds-has-error .slds-form-element__help { font-size: 12px; }
+    #pref-center-main .slds-has-error .slds-form-element__help { color: var(--wb-fucsia-700); }
+
+    /* Checkboxes */
+    #pref-center-main .slds-checkbox .slds-checkbox_faux,
+    #pref-center-main .slds-checkbox__label .slds-checkbox_faux {
+      width: 20px; height: 20px;
+      border-radius: 6px;
+      border-color: var(--wb-fog);
+    }
+    #pref-center-main .slds-checkbox input:checked + .slds-checkbox_faux,
+    #pref-center-main .slds-checkbox input:checked + .slds-checkbox__label .slds-checkbox_faux,
+    #pref-center-main .slds-checkbox input:checked ~ .slds-checkbox_faux {
+      background: var(--wb-fucsia) !important;
+      border-color: var(--wb-fucsia) !important;
+    }
+    #pref-center-main .slds-checkbox input:checked + .slds-checkbox_faux::after,
+    #pref-center-main .slds-checkbox input:checked + .slds-checkbox__label .slds-checkbox_faux::after,
+    #pref-center-main .slds-checkbox input:checked ~ .slds-checkbox_faux::after {
+      border-color: #fff !important;
+    }
+    #pref-center-main input[type="checkbox"],
+    #pref-center-main input[type="radio"] { accent-color: var(--wb-fucsia); }
+
+    /* Toggles (checkbox toggle de SLDS) */
+    #pref-center-main .slds-checkbox_toggle .slds-checkbox_faux {
+      background: var(--wb-fog); border-color: var(--wb-fog);
+    }
+    #pref-center-main .slds-checkbox_toggle input:checked + .slds-checkbox_faux_container .slds-checkbox_faux,
+    #pref-center-main .slds-checkbox_toggle input:checked + .slds-checkbox_faux,
+    #pref-center-main .slds-checkbox_toggle input:checked ~ .slds-checkbox_faux {
+      background: var(--wb-fucsia) !important;
+      border-color: var(--wb-fucsia) !important;
+    }
+
+    /* Radios */
+    #pref-center-main .slds-radio input:checked + .slds-radio__label .slds-radio_faux,
+    #pref-center-main .slds-radio input:checked ~ .slds-radio_faux {
+      border-color: var(--wb-fucsia) !important;
+    }
+    #pref-center-main .slds-radio input:checked + .slds-radio__label .slds-radio_faux::after,
+    #pref-center-main .slds-radio input:checked ~ .slds-radio_faux::after {
+      background: var(--wb-fucsia) !important;
+    }
+
+    /* Botones */
+    #pref-center-main .slds-button {
+      font-family: var(--font-body);
+      font-weight: 600;
+      border-radius: var(--radius-pill) !important;
+      padding: 0 22px;
+      min-height: 44px;
+      transition: background-color .14s var(--ease), box-shadow .22s var(--ease), transform .14s var(--ease);
+    }
+    #pref-center-main .slds-button_brand,
+    #pref-center-main button[type="submit"] {
+      background: var(--wb-fucsia) !important;
+      border-color: var(--wb-fucsia) !important;
+      color: #fff !important;
+      box-shadow: var(--shadow-glow-fucsia);
+    }
+    #pref-center-main .slds-button_brand:hover,
+    #pref-center-main button[type="submit"]:hover {
+      background: var(--wb-fucsia-500) !important;
+      border-color: var(--wb-fucsia-500) !important;
+      transform: translateY(-1px);
+    }
+    #pref-center-main .slds-button_brand:active { background: var(--wb-fucsia-700) !important; }
+    #pref-center-main .slds-button_brand:disabled,
+    #pref-center-main .slds-button_brand[disabled] {
+      background: var(--wb-fog) !important; border-color: var(--wb-fog) !important;
+      box-shadow: none; transform: none;
+    }
+    #pref-center-main .slds-button_neutral,
+    #pref-center-main .slds-button_outline-brand {
+      background: #fff !important;
+      border: 1px solid var(--wb-azul-300) !important;
+      color: var(--wb-azul-700) !important;
+    }
+    #pref-center-main .slds-button_neutral:hover,
+    #pref-center-main .slds-button_outline-brand:hover {
+      border-color: var(--wb-azul-700) !important;
+      background: var(--wb-azul-050) !important;
+    }
+    #pref-center-main .slds-button:focus { box-shadow: 0 0 0 3px rgba(255,55,90,.25) !important; }
+
+    /* Links */
+    #pref-center-main a { color: var(--wb-fucsia); font-weight: 600; }
+    #pref-center-main a:hover { color: var(--wb-fucsia-700); }
+
+    /* Mensajes / toasts / alertas */
+    #pref-center-main .slds-notify_toast,
+    #pref-center-main .slds-notify_alert,
+    #pref-center-main .slds-scoped-notification {
+      border-radius: var(--radius-md) !important;
+      font-family: var(--font-body);
+    }
+    #pref-center-main .slds-theme_success { background: var(--success) !important; }
+    #pref-center-main .slds-theme_error   { background: var(--wb-fucsia-700) !important; }
+    #pref-center-main .slds-theme_info    { background: var(--wb-azul-700) !important; }
+
+    /* Spinner */
+    #pref-center-main .slds-spinner_brand .slds-spinner__dot-a::before,
+    #pref-center-main .slds-spinner_brand .slds-spinner__dot-a::after,
+    #pref-center-main .slds-spinner_brand .slds-spinner__dot-b::before,
+    #pref-center-main .slds-spinner_brand .slds-spinner__dot-b::after,
+    #pref-center-main .slds-spinner_brand.slds-spinner::before,
+    #pref-center-main .slds-spinner_brand.slds-spinner::after { background: var(--wb-fucsia) !important; }
+
+    /* Espaciado entre campos */
+    #pref-center-main .slds-form-element { margin-bottom: 18px; }
+  </style>
 </head>
 <body>
-    <h1>DEMO Formulario Estándar</h1>
-    <div id="pref-center-main"></div>
-<script id="preference-center" src="https://data-flow-7935-dev-ed.scratch.my.salesforce.com/prefcenter/preference-center-1.2.0/js/main.js" 
-  pref-center-host="https://data-flow-7935-dev-ed.scratch.my.salesforce.com"
-  pref-center-name="Formulario_Consentimiento_BICE_025"
-  pref-center-param="pctoken"></script>
+
+  <header class="hero">
+    <div class="hero-inner">
+      <div class="topbar">
+        <a class="brand" href="https://www.wodobox.com" target="_blank" rel="noopener" aria-label="Wodobox">
+          <!-- Sube logo-wodobox-white.png a /assets en el repositorio -->
+          <img src="assets/logo-wodobox-white.png" alt="Wodobox"
+               onerror="this.style.display='none';this.nextElementSibling.style.display='inline';">
+          <span class="brand-text">wodobox</span>
+        </a>
+        <div class="secure-pill">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+          <span>Conexión segura</span>
+        </div>
+      </div>
+
+      <p class="eyebrow">Centro de preferencias</p>
+      <h1>Tú decides cómo y cuándo <span>hablamos</span>.</h1>
+      <p class="lead">Actualiza tus datos de contacto y elige qué comunicaciones quieres recibir. Puedes cambiar tus preferencias cuando quieras.</p>
+    </div>
+  </header>
+
+  <main class="main">
+    <div class="main-inner grid">
+
+      <section class="form-card" aria-labelledby="form-title">
+        <div class="form-card-bar"></div>
+        <div class="form-card-body" id="form-wrap">
+          <div class="form-card-head">
+            <h2 id="form-title">Tus preferencias</h2>
+            <p>Completa o revisa la información y guarda los cambios.</p>
+          </div>
+
+          <div class="skeleton" aria-hidden="true">
+            <div></div><div></div><div></div><div></div><div></div><div></div>
+          </div>
+
+          <!-- ===== Snippet Salesforce Privacy Center ===== -->
+          <div id="pref-center-main"></div>
+          <script id="preference-center" src="https://wo1796227350398.my.salesforce.com/prefcenter/entry.js"
+            pref-center-host="https://wo1796227350398.my.salesforce.com"
+            pref-center-name="Formulario_Demo_GTD_Hogar"
+            pref-center-param="pctoken"
+            pref-center-version="1.3.0"></script>
+          <!-- ============================================ -->
+        </div>
+      </section>
+
+      <aside class="aside">
+        <div class="info-card">
+          <h3>Tus datos, bajo tu control</h3>
+          <ul class="info-list">
+            <li>
+              <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span>
+              <div><strong>Protegidos</strong>Tu información viaja cifrada y se almacena de forma segura.</div>
+            </li>
+            <li>
+              <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></span>
+              <div><strong>Editables</strong>Cambia tus preferencias cuantas veces quieras.</div>
+            </li>
+            <li>
+              <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+              <div><strong>Respetados</strong>Aplicamos tus elecciones en todos nuestros canales.</div>
+            </li>
+          </ul>
+        </div>
+
+        <div class="info-card dark">
+          <h3>¿Necesitas ayuda?</h3>
+          <p style="margin:0 0 10px;">Si tienes dudas sobre el uso de tus datos personales, escríbenos.</p>
+          <a href="mailto:contacto@wodobox.com">contacto@wodobox.com →</a>
+        </div>
+      </aside>
+
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <span>© <span id="yr"></span> Wodobox · Santiago, Chile</span>
+      <span>Formulario gestionado con Salesforce Privacy Center</span>
+    </div>
+  </footer>
+
+  <script>
+    document.getElementById('yr').textContent = new Date().getFullYear();
+
+    // Oculta el skeleton cuando el formulario de Salesforce ya se dibujó
+    (function () {
+      var target = document.getElementById('pref-center-main');
+      var wrap = document.getElementById('form-wrap');
+      function done() { wrap.classList.add('is-loaded'); }
+      if (target.children.length) return done();
+      var obs = new MutationObserver(function () {
+        if (target.children.length) { done(); obs.disconnect(); }
+      });
+      obs.observe(target, { childList: true, subtree: true });
+      setTimeout(done, 10000); // por si acaso
+    })();
+  </script>
 </body>
 </html>
